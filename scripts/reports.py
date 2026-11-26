@@ -1686,6 +1686,57 @@ def _review_numbers(db: Path, put) -> None:
                 if either:
                     put(f"all.layer_jaccard.{a}_{b}", both / either, "grade", "layers_passed",
                         f"Share (0-1) of the candidates passing {a} or {b} that pass both")
+        # the mixed-model layer under the correction the other layers use
+        pv = pd.read_sql_query(
+            "SELECT g.model_id, g.pattern_id, g.card_state, c.gain_rank, p.lrt_p "
+            "FROM grade g JOIN candidate c USING (model_id, pattern_id) "
+            "JOIN pyseer_result p USING (model_id, pattern_id) "
+            "WHERE g.primary_mode = 1 AND c.route = 'model' AND p.lrt_p IS NOT NULL", con)
+        if not pv.empty:
+            pv["q_bh"] = 1.0
+            for _mid, part in pv.groupby("model_id"):
+                x = part["lrt_p"].to_numpy(float)
+                order = x.argsort()
+                ranked = x[order] * len(x) / np.arange(1, len(x) + 1)
+                q = np.empty(len(x))
+                q[order] = np.minimum.accumulate(ranked[::-1])[::-1]
+                pv.loc[part.index, "q_bh"] = np.minimum(q, 1.0)
+            passes = pv["q_bh"] < 0.05
+            put("all.n_pass_pyseer_bh", int(passes.sum()), "pyseer_result", "lrt_p",
+                "Candidates the mixed-model layer passes under Benjamini-Hochberg q < 0.05 "
+                "across the model's candidates, the correction the other layers use")
+            put("all.share_pass_pyseer_bh", float(passes.mean()), "pyseer_result", "lrt_p",
+                "Share (0-1) of the candidates that is")
+            tg = pv[pv["gain_rank"].notna() & (pv["card_state"] == "no_card_hit")]
+            if len(tg):
+                fail = float((tg["q_bh"] >= 0.05).mean())
+                put("all.top_gain_no_hit_share_pyseer_fail_bh", fail, "pyseer_result", "lrt_p",
+                    "Share (0-1) of the top-gain patterns without a CARD hit failing that layer "
+                    "under the matched correction")
+                put("all.top_gain_no_hit_n_pyseer_fail_bh", int((tg["q_bh"] >= 0.05).sum()),
+                    "pyseer_result", "lrt_p", "How many that is")
+        # what the effect-size floor of the prevalence layer leaves out
+        pr = pd.read_sql_query(
+            "SELECT g.card_state, pr.delta, pr.q, pr.present_resistant, pr.present_susceptible "
+            "FROM prevalence_result pr JOIN grade g USING (model_id, pattern_id) "
+            "JOIN candidate c USING (model_id, pattern_id) "
+            "WHERE g.primary_mode = 1 AND c.route = 'model'", con)
+        sig = pr[pr["q"] < 0.05]
+        if len(sig):
+            small = sig[sig["delta"].abs() < 0.10]
+            put("all.prevalence_floor.n_significant", len(sig), "prevalence_result", "q",
+                "Candidates with a Benjamini-Hochberg q below 0.05 in the prevalence layer")
+            put("all.prevalence_floor.n_excluded", len(small), "prevalence_result", "delta",
+                "Of those, the ones the effect-size floor leaves out")
+            put("all.prevalence_floor.share_excluded", len(small) / len(sig),
+                "prevalence_result", "delta", "Share (0-1) of them")
+            rare = small[(small["present_susceptible"] == 0) & (small["present_resistant"] >= 10)]
+            put("all.prevalence_floor.n_excluded_fully_specific", len(rare), "prevalence_result",
+                "present_susceptible", "Of those, the ones absent from every susceptible genome "
+                "and present in at least ten resistant genomes")
+            put("all.prevalence_floor.n_excluded_fully_specific_b",
+                int((rare["card_state"] == "b").sum()),
+                "prevalence_result", "present_susceptible", "Of those, the ones with b = 1")
         # stability selection across models: H1 as a distribution, not all-or-nothing
         pi = pd.read_sql_query(
             "SELECT model_id, max(pi) AS max_pi, sum(pi >= ?) AS n_stable FROM cpss_result "
