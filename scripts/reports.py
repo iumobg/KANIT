@@ -1688,7 +1688,7 @@ def _review_numbers(db: Path, put) -> None:
                         f"Share (0-1) of the candidates passing {a} or {b} that pass both")
         # the mixed-model layer under the correction the other layers use
         pv = pd.read_sql_query(
-            "SELECT g.model_id, g.pattern_id, g.card_state, c.gain_rank, p.lrt_p "
+            "SELECT g.model_id, g.pattern_id, g.card_state, g.layers_passed, c.gain_rank, p.lrt_p "
             "FROM grade g JOIN candidate c USING (model_id, pattern_id) "
             "JOIN pyseer_result p USING (model_id, pattern_id) "
             "WHERE g.primary_mode = 1 AND c.route = 'model' AND p.lrt_p IS NOT NULL", con)
@@ -1715,6 +1715,21 @@ def _review_numbers(db: Path, put) -> None:
                     "under the matched correction")
                 put("all.top_gain_no_hit_n_pyseer_fail_bh", int((tg["q_bh"] >= 0.05).sum()),
                     "pyseer_result", "lrt_p", "How many that is")
+            # would requiring the mixed-model layer for confirmed change the grade?
+            conf = (pv["card_state"] == "b") & pv["pattern_id"].isin(
+                set(pd.read_sql_query(
+                    "SELECT pattern_id FROM grade WHERE primary_mode = 1 AND grade = 'confirmed'",
+                    con)["pattern_id"]))
+            base = pv[conf]
+            if len(base):
+                put("all.n_confirmed_requiring_pyseer",
+                    int(base["layers_passed"].str.contains("pyseer", na=False).sum()),
+                    "grade", "layers_passed",
+                    "Confirmed candidates that would keep that grade if it also required the "
+                    "mixed-model layer, at the layer's own threshold")
+                put("all.n_confirmed_requiring_pyseer_bh", int((base["q_bh"] < 0.05).sum()),
+                    "pyseer_result", "lrt_p",
+                    "The same if the mixed-model layer used the correction the other layers use")
         # what the effect-size floor of the prevalence layer leaves out
         pr = pd.read_sql_query(
             "SELECT g.card_state, pr.delta, pr.q, pr.present_resistant, pr.present_susceptible "
