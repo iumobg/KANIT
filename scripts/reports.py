@@ -525,6 +525,14 @@ def _hypothesis_numbers(summary: dict, put, pre: str, label: str = "") -> None:
                         "h7_determinants", "best_grade",
                         f"Share (0-1) {label}H7, threshold {thr}: confirmed among the "
                         f"candidates {'of an expected determinant' if row == 0 else 'with another CARD hit'}")
+        for k, cell in (s.get("share_confirmed_by_min_layers") or {}).items():
+            put(f"{pre}.expected.share_confirmed_min_layers_{k}.{tag}", cell["share"],
+                "h7_determinants", "best_grade",
+                f"Share (0-1) {label}H7, threshold {thr}: recovered determinants reaching the "
+                f"top grade if confirmed required {k} layers")
+            put(f"{pre}.expected.n_confirmed_min_layers_{k}.{tag}", int(cell["n"]),
+                "h7_determinants", "best_grade",
+                f"{label}H7, threshold {thr}: how many that is")
         by_state = s.get("secondary_table_by_state") or {}
         for row, who in ((0, "expected"), (1, "other")):
             c, nc = (int(x) for x in (by_state.get("b") or [[0, 0], [0, 0]])[row])
@@ -1656,6 +1664,68 @@ def _m3_numbers(t: Tables, arms: dict, organisms: list[str], put) -> None:
                         f"Share (0-1) of those candidates passing the {layer} layer")
 
 
+def _review_numbers(db: Path, put) -> None:
+    """Descriptive aggregates a reader needs to judge the grade axis: how far the four
+    layers agree, how stability selection behaves across models, and how the grades move
+    with model performance. Read-only; the primary analysis does not use them."""
+    layers = ("prevalence", "mda", "cpss", "pyseer")
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        ev = pd.read_sql_query(
+            "SELECT g.model_id, g.grade, g.layers_passed FROM grade g "
+            "JOIN candidate c USING (model_id, pattern_id) "
+            "WHERE g.primary_mode = 1 AND c.route = 'model'", con)
+        if ev.empty:
+            return
+        for layer in layers:
+            ev[layer] = ev["layers_passed"].str.split(";").apply(lambda v, k=layer: k in v)
+        # how far two layers agree: a layer count is not a count of independent evidence
+        for i, a in enumerate(layers):
+            for b in layers[i + 1:]:
+                both, either = int((ev[a] & ev[b]).sum()), int((ev[a] | ev[b]).sum())
+                if either:
+                    put(f"all.layer_jaccard.{a}_{b}", both / either, "grade", "layers_passed",
+                        f"Share (0-1) of the candidates passing {a} or {b} that pass both")
+        # stability selection across models: H1 as a distribution, not all-or-nothing
+        pi = pd.read_sql_query(
+            "SELECT model_id, max(pi) AS max_pi, sum(pi >= ?) AS n_stable FROM cpss_result "
+            "GROUP BY model_id",
+            con, params=(float(con.execute(
+                "SELECT value FROM parameter WHERE name = 'cpss.pi_threshold'").fetchone()[0]),))
+        for name, v in (("median", pi["max_pi"].median()), ("min", pi["max_pi"].min()),
+                        ("max", pi["max_pi"].max())):
+            put(f"all.max_cpss_pi_{name}", float(v), "cpss_result", "pi",
+                f"{name.capitalize()} over models of the highest selection frequency reached")
+        for name, v in (("median", pi["n_stable"].median()), ("q1", pi["n_stable"].quantile(0.25)),
+                        ("q3", pi["n_stable"].quantile(0.75)), ("max", pi["n_stable"].max())):
+            put(f"all.n_stable_patterns_{name}", int(v), "cpss_result", "pi",
+                f"{name.upper() if name[0] == 'q' else name.capitalize()} over models of the "
+                "number of stable patterns")
+        # do the grades follow model performance?
+        auc = pd.read_sql_query(
+            "SELECT model_id, value AS auc FROM model_metric "
+            "WHERE arm = 'lineage_aware' AND metric = 'roc_auc'", con)
+        d = ev.merge(auc, on="model_id")
+        for lo, hi, tag in ((0.0, 0.80, "below_080"), (0.80, 0.90, "080_to_090"),
+                            (0.90, 1.01, "from_090")):
+            part = d[(d["auc"] >= lo) & (d["auc"] < hi)]
+            if part.empty:
+                continue
+            what = {"below_080": "below 0.80", "080_to_090": "from 0.80 to 0.90",
+                    "from_090": "at least 0.90"}[tag]
+            put(f"all.by_auc.{tag}.n_models", int(part["model_id"].nunique()), "model_metric",
+                "value", f"Models whose lineage-aware ROC-AUC is {what}")
+            put(f"all.by_auc.{tag}.n_candidates", len(part), "model_metric", "value",
+                "Their candidates")
+            put(f"all.by_auc.{tag}.share_weak_or_none",
+                float(part["grade"].isin(("weak", "none")).mean()), "model_metric", "value",
+                "Share (0-1) of those candidates graded weak or none")
+            put(f"all.by_auc.{tag}.share_confirmed", float((part["grade"] == "confirmed").mean()),
+                "model_metric", "value", "Share (0-1) of those candidates graded confirmed")
+    finally:
+        con.close()
+
+
 def _kb_numbers(db: Path, put) -> None:
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
@@ -2143,6 +2213,7 @@ def numbers(t: Tables, organisms: list[str]) -> pd.DataFrame:
         kb = None
     if kb is not None and kb.exists():
         _kb_numbers(kb, put)
+        _review_numbers(kb, put)
     _cabbage_numbers(t, organisms, put)
     _m3_numbers(t, _m3_arm_tables(t), organisms, put)
     return pd.DataFrame(rows, columns=["key", "value", "source_table", "column", "description",

@@ -257,7 +257,7 @@ def carriers(calls: pd.DataFrame, idx: dict[str, set[str]]) -> tuple[dict, dict,
 def model_patterns(conn, mid: str) -> pd.DataFrame:
     """Candidate patterns with their best grade, CARD families and mutation genes."""
     grades = pd.read_sql_query(
-        "SELECT g.pattern_id, g.grade, g.card_state FROM grade g "
+        "SELECT g.pattern_id, g.grade, g.card_state, g.n_layers FROM grade g "
         "JOIN candidate c USING (model_id, pattern_id) "
         "WHERE g.model_id = ? AND g.primary_mode = 1 AND c.route = 'model'", conn,
         params=(mid,))
@@ -330,7 +330,7 @@ def h7(conn, reference: dict[str, pd.DataFrame], idx: dict[str, set[str]], keywo
         for p in pats.itertuples(index=False):
             pattern_rows.append({"model_id": m.model_id, "pattern_id": p.pattern_id,
                                  "grade": p.grade, "has_card_hit": p.has_card_hit,
-                                 "card_state": p.card_state,
+                                 "card_state": p.card_state, "n_layers": p.n_layers,
                                  "determinants": [d for d in det if matches(
                                      d, p.families, p.mutation_aros)]})
     t = pd.DataFrame(rows)
@@ -358,8 +358,24 @@ def h7(conn, reference: dict[str, pd.DataFrame], idx: dict[str, set[str]], keywo
                           int(((g["card_state"] == st) & (g["grade"] != "confirmed")).sum())]
                          for g in (a, b)]
                     for st in ("b", "card_hit_without_b")} if len(pats_all) else {}
+        # how far the primary H7 result depends on the layer count `confirmed` requires
+        by_layers = {}
+        if len(rec):
+            top: dict[tuple[str, str], int] = {}
+            for r in pats_all.itertuples(index=False):
+                for d in r.determinants:
+                    if (r.model_id, d) in expected_set:
+                        best = top.get((r.model_id, d), -1)
+                        if r.card_state == "b":
+                            top[(r.model_id, d)] = max(best, r.n_layers)
+                        else:
+                            top.setdefault((r.model_id, d), best)
+            for k in (2, 3, 4):
+                hit = sum(v >= k for v in top.values())
+                by_layers[str(k)] = {"n": hit, "share": hit / len(rec)}
         summary[f"{thr:g}"] = {
             "n_expected": int(len(exp)), "n_recovered": int(len(rec)),
+            "share_confirmed_by_min_layers": by_layers,
             "share_confirmed": share, "supported_primary": bool(np.isfinite(share) and share >= 0.5),
             "secondary_table": table, "secondary_p": p, "secondary_table_by_state": by_state,
             "supported_secondary": bool(np.isfinite(p) and p < alpha)}
