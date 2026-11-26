@@ -1755,6 +1755,26 @@ def _review_numbers(db: Path, put) -> None:
                 put(f"all.by_route.{tag}.n_strong_novel",
                     int((part["grade"] == "strong_novel").sum()), "grade", "grade",
                     "Of those, the ones graded strong_novel")
+        # the grade distribution over the whole candidate set, not only the top-gain subset
+        for g, cnt in con.execute(
+                "SELECT g.grade, count(*) FROM grade g JOIN candidate c USING (model_id, pattern_id) "
+                "WHERE g.primary_mode = 1 AND c.route = 'model' GROUP BY g.grade"):
+            put(f"all.n_grade_{g}", int(cnt), "grade", "grade",
+                f"Candidates graded {g}, over the whole candidate set")
+        # models whose folds one lineage dominates, and the deposit's own contents
+        dom = con.execute(
+            "SELECT sum(largest_lineage_share > 0.2), count(*) FROM model WHERE evaluable = 1"
+        ).fetchone()
+        if dom and dom[1]:
+            put("all.n_models_lineage_dominated", int(dom[0] or 0), "model",
+                "largest_lineage_share",
+                "Evaluable models in which one lineage holds more than a fifth of the genomes")
+        seq = con.execute(
+            "SELECT count(*) FROM unitig WHERE sequence IS NOT NULL AND sequence != ''").fetchone()
+        if seq:
+            put("kb.n_unitig_sequences", int(seq[0]), "unitig", "sequence",
+                "Unitig sequences the knowledge base carries, so a reader can search a graded "
+                "candidate against their own genomes")
         # the model the label permutation flags: what the scheme gave its candidates
         lp = pd.read_sql_query(
             "SELECT g.model_id, g.grade FROM grade g JOIN candidate c USING (model_id, pattern_id) "
