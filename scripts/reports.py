@@ -1730,6 +1730,43 @@ def _review_numbers(db: Path, put) -> None:
                 put("all.n_confirmed_requiring_pyseer_bh", int((base["q_bh"] < 0.05).sum()),
                     "pyseer_result", "lrt_p",
                     "The same if the mixed-model layer used the correction the other layers use")
+        # which route a candidate took in, against the grade it received
+        route = pd.read_sql_query(
+            "SELECT g.model_id, g.grade, c.gain_rank, COALESCE(cp.pi, 0) AS pi "
+            "FROM grade g JOIN candidate c USING (model_id, pattern_id) "
+            "LEFT JOIN cpss_result cp USING (model_id, pattern_id) "
+            "WHERE g.primary_mode = 1 AND c.route = 'model'", con)
+        thr = con.execute(
+            "SELECT value FROM parameter WHERE name = 'cpss.pi_threshold'").fetchone()
+        if thr is not None and not route.empty:
+            stable = route["pi"] >= float(thr[0])
+            top = route["gain_rank"].notna()
+            for tag, sel, what in (("top_gain_only", top & ~stable, "the gain ranking alone"),
+                                   ("stable_only", stable & ~top, "stability selection alone"),
+                                   ("both", top & stable, "both routes")):
+                part = route[sel]
+                if part.empty:
+                    continue
+                put(f"all.by_route.{tag}.n", len(part), "candidate", "gain_rank",
+                    f"Candidates that entered through {what}")
+                put(f"all.by_route.{tag}.n_weak_or_none",
+                    int(part["grade"].isin(("weak", "none")).sum()), "grade", "grade",
+                    "Of those, the ones graded weak or none")
+                put(f"all.by_route.{tag}.n_strong_novel",
+                    int((part["grade"] == "strong_novel").sum()), "grade", "grade",
+                    "Of those, the ones graded strong_novel")
+        # the model the label permutation flags: what the scheme gave its candidates
+        lp = pd.read_sql_query(
+            "SELECT g.model_id, g.grade FROM grade g JOIN candidate c USING (model_id, pattern_id) "
+            "JOIN label_permutation lp USING (model_id) "
+            "WHERE g.primary_mode = 1 AND c.route = 'model' AND lp.q >= 0.05", con)
+        if not lp.empty:
+            put("all.flagged_model.n_candidates", len(lp), "label_permutation", "q",
+                "Candidates of the models the label permutation flags")
+            put("all.flagged_model.share_candidate_or_above",
+                float(lp["grade"].isin(("confirmed", "strong_novel", "candidate")).mean()),
+                "label_permutation", "q",
+                "Share (0-1) of them graded candidate or above")
         # what the effect-size floor of the prevalence layer leaves out
         pr = pd.read_sql_query(
             "SELECT g.card_state, pr.delta, pr.q, pr.present_resistant, pr.present_susceptible "
