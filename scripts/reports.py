@@ -1755,6 +1755,52 @@ def _review_numbers(db: Path, put) -> None:
                 put(f"all.by_route.{tag}.n_strong_novel",
                     int((part["grade"] == "strong_novel").sum()), "grade", "grade",
                     "Of those, the ones graded strong_novel")
+        # is the apparent association of a candidate carried by the population structure?
+        # Δ is recomputed within lineages: each lineage holding both classes contributes its
+        # own prevalence difference, weighted by its size.
+        lin_rows = []
+        for (mid,) in con.execute(
+                "SELECT DISTINCT model_id FROM candidate WHERE route = 'model'"):
+            gen = pd.read_sql_query(
+                "SELECT mg.row_index, mg.resistant, gn.lineage_cluster AS lin FROM model_genome mg "
+                "JOIN genome gn USING (genome_id) WHERE mg.model_id = ? ORDER BY mg.row_index",
+                con, params=(mid,))
+            if gen.empty:
+                continue
+            res = gen["resistant"].to_numpy().astype(bool)
+            codes, _ = pd.factorize(gen["lin"])
+            k = codes.max() + 1
+            onehot = np.zeros((len(gen), k), dtype=np.float64)
+            onehot[np.arange(len(gen)), codes] = 1.0
+            nr, ns = onehot[res].sum(0), onehot[~res].sum(0)
+            both = (nr > 0) & (ns > 0)
+            if not both.any():
+                continue
+            w = (nr + ns)[both]
+            pat = pd.read_sql_query(
+                "SELECT p.pattern_id, p.carriers, g.layers_passed FROM pattern p "
+                "JOIN grade g USING (model_id, pattern_id) JOIN candidate c USING (model_id, pattern_id) "
+                "WHERE p.model_id = ? AND g.primary_mode = 1 AND c.route = 'model' "
+                "AND p.carriers IS NOT NULL", con, params=(mid,))
+            if pat.empty:
+                continue
+            bits = np.array([np.unpackbits(np.frombuffer(b, dtype=np.uint8))[:len(gen)]
+                             for b in pat["carriers"]], dtype=np.float64)
+            pr = (bits[:, res] @ onehot[res])[:, both] / nr[both]
+            ps = (bits[:, ~res] @ onehot[~res])[:, both] / ns[both]
+            lin_rows.append(pd.DataFrame({
+                "within": ((pr - ps) * w).sum(1) / w.sum(),
+                "pyseer": pat["layers_passed"].str.contains("pyseer", na=False).to_numpy()}))
+        if lin_rows:
+            lw = pd.concat(lin_rows, ignore_index=True)
+            for tag, sel, what in (("passing", lw["pyseer"], "that pass the mixed-model layer"),
+                                   ("failing", ~lw["pyseer"], "that fail it")):
+                part = lw[sel]
+                if len(part):
+                    put(f"all.within_lineage_delta_median.{tag}",
+                        float(part["within"].abs().median()), "pattern", "carriers",
+                        f"Median prevalence difference of the candidates {what}, recomputed within "
+                        "lineages and weighted by lineage size", digits=2)
         # the grade distribution over the whole candidate set, not only the top-gain subset
         for g, cnt in con.execute(
                 "SELECT g.grade, count(*) FROM grade g JOIN candidate c USING (model_id, pattern_id) "
