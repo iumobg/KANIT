@@ -151,8 +151,14 @@ versions of a run are recorded in its run manifest and in the knowledge base.
 ## Citation and licence
 
 If you use KANIT, please cite it with the metadata in `CITATION.cff`. The code is released
-under the MIT License (`LICENSE`); the licence of the knowledge base is stated in its deposit
-record.
+under the MIT License (`LICENSE`). The knowledge base is deposited separately, under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0); its package states the
+licence and the DOI of the release it was built from.
+
+The Antibiotic Resistance Ontology terms that the knowledge base reproduces from CARD are used
+under that same licence, and CARD asks to be cited for them (Alcock BP and others, Nucleic
+Acids Res 2023;51:D690–D699). No other CARD material is redistributed. Every third-party
+source the package carries is listed in the package itself.
 
 ## Acknowledgements
 
