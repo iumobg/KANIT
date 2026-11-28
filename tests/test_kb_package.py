@@ -196,6 +196,15 @@ def test_a_release_package_carries_its_licence_and_doi(tmp_path):
     assert "Draft" not in text and "CC-BY-4.0" in text and "https://doi.org/10.5281/zenodo.1" in text
 
 
+
+def test_the_package_credits_the_ontology_it_reproduces(tmp_path):
+    _, r = _packaged(tmp_path, license="CC-BY-4.0", doi="10.5281/zenodo.1")
+    text = (Path(r["directory"]) / "README.md").read_text()
+    assert "## Third-party content" in text
+    assert "Antibiotic Resistance Ontology (ARO) terms of CARD 4.0.1" in text
+    assert "https://creativecommons.org/licenses/by/4.0/" in text and "Alcock BP" in text
+    assert "BV-BRC" in text and "AMRFinderPlus" in text
+
 def test_the_same_database_gives_the_same_package(tmp_path):
     _, a = _packaged(tmp_path, "a")
     d = tmp_path / "b"

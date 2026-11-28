@@ -330,6 +330,26 @@ def _bare_version(tool: str, version) -> str:
     return text
 
 
+def third_party(rel: dict) -> list[str]:
+    """The sources the knowledge base reproduces, with the terms a reuser must honour too."""
+    card = rel["card_version"] or "the version in `reference_database`"
+    return ["\n## Third-party content\n",
+            "The knowledge base reproduces content from the sources below, which carry their own "
+            "terms beside the licence above.\n",
+            f"- The Antibiotic Resistance Ontology (ARO) terms of CARD {card} \u2014 the "
+            "accessions, names, model types, gene families, drug classes and mechanisms in the "
+            "tables `aro` and `antibiotic` \u2014 are used under the Creative Commons Attribution "
+            "4.0 International licence, https://creativecommons.org/licenses/by/4.0/. Cite: "
+            "Alcock BP and others. CARD 2023: expanded curation, support for machine learning, "
+            "and resistome prediction at the Comprehensive Antibiotic Resistance Database. "
+            "Nucleic Acids Res 2023;51:D690\u2013D699. No other CARD material is reproduced here.",
+            "- Genome assemblies, genome metadata and susceptibility phenotypes come from BV-BRC, "
+            "https://www.bv-brc.org; the snapshot behind each organism is recorded in "
+            "`data_snapshot`.",
+            "- The AMRFinderPlus elements in `external_call` were computed for this knowledge "
+            "base against the NCBI database recorded in `reference_database`.\n"]
+
+
 def readme(rel: dict, cite: dict, tables: list[dict]) -> str:
     tools = json.loads(rel["tools"] or "{}")
     authors = "; ".join(_author_name(a) for a in cite.get("authors", []))
@@ -377,6 +397,7 @@ def readme(rel: dict, cite: dict, tables: list[dict]) -> str:
     cite_line = f"{authors}. {cite['title']}. Version {rel['kb_version']}."
     out.append("\nPlease cite: " + cite_line + (f" https://doi.org/{rel['doi']}" if rel["doi"]
                                                  else "") + "\n")
+    out += third_party(rel)
     return "\n".join(out)
 
 
