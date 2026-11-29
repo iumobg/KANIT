@@ -402,9 +402,10 @@ training:
 # ----------------------------------------------------------------------------
 # 18_ncbi_context.py queries NCBI Entrez efetch to resolve gene names.
 # NCBI's Terms of Use REQUIRE a valid contact e-mail; a placeholder address
-# (e.g. user@example.com) risks an IP ban. Set your real e-mail below.
+# (e.g. user@example.com) risks an IP ban. Set your own e-mail below: the field
+# is left empty on purpose, and step 18 stops with an error until you fill it.
 # An optional API key raises the rate limit from 3 to 10 requests/sec:
 #   https://ncbiinsights.ncbi.nlm.nih.gov/2017/11/02/new-api-keys-for-the-e-utilities/
 ncbi:
-  entrez_email: "eren0demirbas@gmail.com"    # NCBI Entrez identity (step 18) — avoids throttling/bans
+  entrez_email: ""     # REQUIRED — your own contact e-mail for NCBI Entrez (step 18)
   api_key:      ""     # OPTIONAL — NCBI API key for a higher rate limit
