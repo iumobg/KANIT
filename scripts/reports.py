@@ -35,7 +35,7 @@ import yaml
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
-from lib import card_tiers, concordance, contract, panel, registry  # noqa: E402
+from lib import card_tiers, concordance, contract, grading, panel, registry  # noqa: E402
 from lib import figures as F  # noqa: E402
 from lib.config import load_config, resolve_path  # noqa: E402
 from lib.run_metadata import git_commit_hash  # noqa: E402
@@ -1730,6 +1730,25 @@ def _review_numbers(db: Path, put) -> None:
                 put("all.n_confirmed_requiring_pyseer_bh", int((base["q_bh"] < 0.05).sum()),
                     "pyseer_result", "lrt_p",
                     "The same if the mixed-model layer used the correction the other layers use")
+            # the whole grade distribution under that correction: how much of the grading
+            # rests on the threshold of one layer rather than on the evidence
+            flags = pd.DataFrame({
+                layer: pv["layers_passed"].str.split(";").apply(lambda v, k=layer: k in v)
+                for layer in ("prevalence", "mda", "cpss")})
+            flags["pyseer"] = pv["q_bh"] < 0.05
+            pv["grade_bh"] = [grading.grade(state, passed) for state, passed
+                              in zip(pv["card_state"], flags.to_dict("records"), strict=True)]
+            for g in grading.GRADES:
+                put(f"all.n_{g}_bh", int((pv["grade_bh"] == g).sum()), "grade", "grade",
+                    f"Candidates graded {g} if the mixed-model layer used the correction the "
+                    "other layers use (Benjamini-Hochberg across the model's candidates)")
+            top = pv[pv["gain_rank"].notna()]
+            if len(top):
+                weak_none = top["grade_bh"].isin((grading.WEAK, grading.NONE))
+                put("all.top_gain_n_weak_or_none_bh", int(weak_none.sum()), "grade", "grade",
+                    "Top-gain patterns graded weak or none under the matched correction")
+                put("all.top_gain_share_weak_or_none_bh", float(weak_none.mean()), "grade",
+                    "grade", "Share (0-1) of the top-gain patterns that is")
         # which route a candidate took in, against the grade it received
         route = pd.read_sql_query(
             "SELECT g.model_id, g.grade, c.gain_rank, COALESCE(cp.pi, 0) AS pi "
