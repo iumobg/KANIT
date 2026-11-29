@@ -16,7 +16,7 @@ non-zero entries of the uncollapsed k-mer matrix is
 That second number is what decides whether a k-mer model fits a node at all. Both are
 read off the store and the pair matrices; nothing is recomputed.
 
-⚠️ The per-k-mer presence assumption is exactly what M3-0a measures. If it fails, a
+Note: The per-k-mer presence assumption is exactly what M3-0a measures. If it fails, a
 k-mer inside a kept unitig can fail the frequency filter and a k-mer inside a dropped
 one can pass it, so these counts are estimates in both directions, not bounds.
 

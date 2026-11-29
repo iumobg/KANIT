@@ -70,7 +70,7 @@ def search(client: nc.Ncbi, cache: Path, batch: pd.DataFrame, params: dict) -> b
     except Exception as e:
         if not (nc.transient(e) or isinstance(e, nc.SearchFailed)):
             raise
-        print(f"  ✗ BLAST: {type(e).__name__}: {e}; {len(batch)} unitigs left for later",
+        print(f"  error: BLAST: {type(e).__name__}: {e}; {len(batch)} unitigs left for later",
               flush=True)
         return False
     return True
@@ -93,7 +93,7 @@ def query(organism: str, config: dict, out_dir: Path, client: nc.Ncbi) -> dict:
         for batch in left:
             if search(client, cache, batch, params):
                 n_done += len(batch)
-                print(f"  ✓ BLAST {n_done}/{len(pending)}", flush=True)
+                print(f"  ok: BLAST {n_done}/{len(pending)}", flush=True)
             else:
                 failed.append(batch)
         left = failed

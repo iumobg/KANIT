@@ -57,7 +57,7 @@ def call_unitigs(genome_ids, genomes_dir, work_dir, *, threads, k, tool):
     work_dir.mkdir(parents=True, exist_ok=True)
     rtab, done = work_dir / "unitigs.rtab", work_dir / "unitigs.rtab.done"
     if rtab.exists() and done.exists():
-        print(f"  ✓ reusing the finished call: {rtab}")
+        print(f"  ok: reusing the finished call: {rtab}")
         return rtab
     fna = [Path(genomes_dir) / f"{g}.fna" for g in genome_ids]
     missing = [str(p) for p in fna if not p.exists()]
@@ -93,7 +93,7 @@ def build_store(organism, config, *, threads, min_support, rtab=None):
                             k=int(config["unitig"]["k"]), tool=tool)
     print(f"  Parsing {rtab} ...")
     s = matrix_store.build_store(rtab, store_dir, min_support=min_support)
-    print(f"  ✓ store {store_dir}: {s['n_unitigs']:,} of {s['n_unitigs_seen']:,} unitigs "
+    print(f"  ok: store {store_dir}: {s['n_unitigs']:,} of {s['n_unitigs_seen']:,} unitigs "
           f"× {s['n_genomes']:,} genomes (min_support={min_support})")
 
 
@@ -104,7 +104,7 @@ def build_model(organism, antibiotic, config, *, min_support):
     store_dir = resolve_path("unitig_store_dir", organism=organism, config=config)
     out_dir = resolve_path("matrix_dir", organism=organism, antibiotic=antibiotic, config=config)
     s = matrix_store.build_model_matrix(store_dir, genomes, out_dir, min_support=min_support)
-    print(f"  ✓ {out_dir}: {s['n_genomes']:,} genomes (R {s['n_resistant']:,} / "
+    print(f"  ok: {out_dir}: {s['n_genomes']:,} genomes (R {s['n_resistant']:,} / "
           f"S {s['n_susceptible']:,}) × {s['n_patterns']:,} patterns from "
           f"{s['n_unitigs_kept']:,} unitigs")
 

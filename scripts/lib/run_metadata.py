@@ -209,7 +209,7 @@ def write_json(path, payload):
             json.dump(payload, f, indent=2, default=str)
         return True
     except Exception as e:
-        print(f"  ⚠ Could not write {path}: {e}")
+        print(f"  warning: Could not write {path}: {e}")
         return False
 
 

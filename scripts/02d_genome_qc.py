@@ -251,9 +251,9 @@ def do_post(organism, config, thr):
     logger.info("post: fail breakdown — completeness %d, contamination %d, N50 %d, contigs %d",
                 summary["n_fail_completeness"], summary["n_fail_contamination"],
                 summary["n_fail_n50"], summary["n_fail_contigs"])
-    logger.info("✓ %s", csv_path)
-    logger.info("✓ %s", summary_path)
-    logger.info("✓ %s (%d IDs — advisory exclusion list)", exclude_path, len(fails))
+    logger.info("ok: %s", csv_path)
+    logger.info("ok: %s", summary_path)
+    logger.info("ok: %s (%d IDs — advisory exclusion list)", exclude_path, len(fails))
 
 
 def main():

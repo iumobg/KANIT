@@ -304,7 +304,7 @@ def main():
         unit = out_dir / "units" / folds.unit_name(args.arm, args.repeat, args.fold)
         um = unit_matrix(mm, args.arm, args.repeat, args.fold)
         if args.skip_done and unit_is_current(um, out_dir, args.arm, args.repeat, args.fold, hpo):
-            print(f"  ✓ {unit.name} finished before with the same inputs; kept (--skip-done)")
+            print(f"  ok: {unit.name} finished before with the same inputs; kept (--skip-done)")
         else:
             run_unit(um, out_dir, args.arm, args.repeat, args.fold, hpo, args.threads)
     if args.command == "all":
@@ -314,12 +314,12 @@ def main():
                 for k in range(cv["n_folds"]):
                     run_unit(unit_matrix(mm, s.arm, int(s.repeat), k), out_dir, s.arm,
                              int(s.repeat), k, hpo, args.threads)
-                    print(f"  ✓ {folds.unit_name(s.arm, int(s.repeat), k)}")
+                    print(f"  ok: {folds.unit_name(s.arm, int(s.repeat), k)}")
     if args.command == "final" and args.skip_done and final_is_current(mm, out_dir, hpo):
-        print("  ✓ final model finished before with the same inputs; kept (--skip-done)")
+        print("  ok: final model finished before with the same inputs; kept (--skip-done)")
     elif args.command in ("final", "all"):
         run_final(mm, out_dir, hpo, args.threads)
-        print("  ✓ final model")
+        print("  ok: final model")
     if args.command in ("metrics", "all"):
         m = run_metrics(mm, out_dir, cv)
         for arm, s in m["arms"].items():

@@ -665,7 +665,7 @@ def main():
         return
     print(f"CABBAGE — {args.command}")
     if args.command == "download":
-        print(f"  ✓ {download(config)}")
+        print(f"  ok: {download(config)}")
     elif args.command == "fetch":
         r = fetch(config, workers=args.workers)
         print("  " + ", ".join(f"{k} {v}" for k, v in r["status"].value_counts().items()))
@@ -680,11 +680,11 @@ def main():
             auc = f"ROC-AUC {a['roc_auc']:.3f}" if a["assessed"] else "not assessed"
             print(f"  {ab:32s} R {a['n_resistant']:4d} S {a['n_susceptible']:4d}  {auc}")
     elif args.command == "assign":
-        print(f"  ✓ {assign(args.organism, config, threads=args.threads)}")
+        print(f"  ok: {assign(args.organism, config, threads=args.threads)}")
     elif args.command == "call":
-        print(f"  ✓ {call(args.organism, config, threads=args.threads)}")
+        print(f"  ok: {call(args.organism, config, threads=args.threads)}")
     elif args.command == "external-prep":
-        print(f"  ✓ {external_prep(args.organism, config, threads=args.threads)}")
+        print(f"  ok: {external_prep(args.organism, config, threads=args.threads)}")
     elif args.command == "external-collect":
         out = resolve_path("cabbage_organism_dir", organism=args.organism, config=config)
         print(f"  {_step('16_external').collect(args.organism, config, out / 'external')}")
@@ -692,7 +692,7 @@ def main():
         s = lookup_prepare(args.organism, config)
         print(f"  {len(s['models'])} models, {s['n_unitigs_to_call']} marker unitigs to call")
     elif args.command == "lookup-call":
-        print(f"  ✓ {lookup_call(args.organism, config, threads=args.threads)}")
+        print(f"  ok: {lookup_call(args.organism, config, threads=args.threads)}")
     elif args.command == "lookup":
         s = lookup(args.organism, config)
         for ab, r in s["pairs"].items():

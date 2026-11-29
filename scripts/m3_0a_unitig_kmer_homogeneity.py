@@ -27,7 +27,7 @@ Reading the result:
                                unitigs, the trap disappears, and the k-mer arm's
                                feature count has to be measured, not derived (M3-0b).
 
-⚠️ Homogeneity over a genome subset is necessary, not sufficient: a unitig called
+Note: Homogeneity over a genome subset is necessary, not sufficient: a unitig called
 homogeneous here may still split over genomes that were not sampled. Raise
 --n-genomes to tighten the bound.
 

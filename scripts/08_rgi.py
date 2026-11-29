@@ -59,7 +59,7 @@ def load(config):
     db.mkdir(parents=True, exist_ok=True)
     card_json = PROJECT_ROOT / config["card"]["card_json"]
     run_logged([_rgi(), "load", "--card_json", card_json, "--local"], db / "rgi_load.log", cwd=db)
-    print(f"  ✓ CARD {_version([_rgi(), 'database', '--version', '--local'], db)} loaded in {db}")
+    print(f"  ok: CARD {_version([_rgi(), 'database', '--version', '--local'], db)} loaded in {db}")
 
 
 def run(organism, config, *, threads, shard):
@@ -85,7 +85,7 @@ def run_genomes(todo, fna_dir: Path, out: Path, db: Path, *, threads):
                     "--input_type", "contig", "--alignment_tool", "DIAMOND", "--local",
                     "--clean", "--threads", threads], out / f"{g}.log", cwd=db)
         (out / f"{g}.done").write_text(datetime.now(timezone.utc).isoformat(timespec="seconds"))
-        print(f"  ✓ {g} ({i}/{len(todo)})")
+        print(f"  ok: {g} ({i}/{len(todo)})")
 
 
 def collect(organism, config):
@@ -116,7 +116,7 @@ def collect(organism, config):
         sys.exit(f"ERROR: RGI's database is CARD {summary['card_version']}, card.json is "
                  f"{summary['card_json_version']}; run `08_rgi.py load` again.")
     (out / "rgi_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(f"  ✓ {len(hits):,} hits in {len(genomes):,} genomes -> {out / 'rgi_hits.csv'}")
+    print(f"  ok: {len(hits):,} hits in {len(genomes):,} genomes -> {out / 'rgi_hits.csv'}")
 
 
 def _shard(value):

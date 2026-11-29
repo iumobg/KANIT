@@ -177,7 +177,7 @@ def run_poppunk(poppunk, refs_path: Path, work_dir: Path, model: str, threads: i
 
     has_sketch = db.exists() and any(db.glob("*.h5"))
     if reuse_db and has_sketch:
-        print("  ✓ Reusing existing PopPUNK sketch database (skipping --create-db).")
+        print("  ok: Reusing existing PopPUNK sketch database (skipping --create-db).")
     else:
         shutil.rmtree(db, ignore_errors=True)
         print(f"  Sketching (k {params['min_k']}-{params['max_k']} step "
@@ -332,7 +332,7 @@ def main():
     print(f"  Largest lineage: {summ['largest_cluster']} "
           f"({summ['largest_cluster_size']} genomes, {summ['largest_cluster_frac']*100:.1f}%)")
     if summ["n_clusters"] < int(lin_cfg.get("n_splits", 5)):
-        print(f"  ⚠ Only {summ['n_clusters']} lineage(s) — fewer than n_splits "
+        print(f"  warning: Only {summ['n_clusters']} lineage(s) — fewer than n_splits "
               f"({lin_cfg.get('n_splits', 5)}). Try --model dbscan or PopPUNK refine "
               f"for finer resolution before GroupKFold.")
     print("=" * 80)

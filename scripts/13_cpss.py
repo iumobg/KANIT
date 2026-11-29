@@ -93,7 +93,7 @@ def run(mm, cv_dir: Path, out_dir: Path, cfg, *, chunk=None, threads=1):
         cpss.run_chunk(x, y, parts[c], params=params, n_trees=int(rec["n_trees"]), q=cfg["q"],
                        seed=cfg["seed"], threads=threads, path=cpss.chunk_file(out_dir, c),
                        key=key(parts[c]))
-        print(f"  ✓ chunk {c} ({len(parts[c])} pairs, {time.time() - t0:.0f} s)")
+        print(f"  ok: chunk {c} ({len(parts[c])} pairs, {time.time() - t0:.0f} s)")
 
 
 def select(mm, cv_dir: Path, out_dir: Path, cfg, *, top_gain: int, candidates_file: Path,

@@ -36,7 +36,7 @@ def main():
             sys.exit("ERROR: `record` needs a database name and --path.")
         e = db.record(manifest, args.name, args.path, source=args.source, version=args.version,
                       downloaded_on=args.downloaded_on)
-        print(f"  ✓ {args.name} {e['version']} ({e['downloaded_on']}, {len(e['files'])} files)")
+        print(f"  ok: {args.name} {e['version']} ({e['downloaded_on']}, {len(e['files'])} files)")
     elif args.command == "show":
         print(json.dumps({k: {x: v[x] for x in ("version", "downloaded_on", "source", "path")}
                           for k, v in db.load(manifest).items()}, indent=2))
@@ -46,7 +46,7 @@ def main():
             problems.append("the databases were not downloaded on one day")
         if problems:
             sys.exit("ERROR: " + "; ".join(problems))
-        print(f"  ✓ {len(db.load(manifest))} databases unchanged, downloaded on one day")
+        print(f"  ok: {len(db.load(manifest))} databases unchanged, downloaded on one day")
 
 
 if __name__ == "__main__":

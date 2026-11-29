@@ -331,9 +331,13 @@ amrfinder_keywords:
   #                  genotypic calls in exactly the model that needs care.
   #   aztreonam    — NOT given BETA-LACTAM. A narrow TEM-1 does not confer
   #                  aztreonam resistance; only the monobactam token applies.
-  # ⚠️ STILL TO VERIFY against real AMRFinderPlus output (see the note above):
-  # these are Class/Subclass approximations and the M13 run now produces the
-  # actual strings to check them against.
+  # Checked against the AMRFinderPlus calls of the finished run (table
+  # external_call): every token below either appears in that output or cannot
+  # match anything. AZTREONAM, CHLORAMPHENICOL, PHENICOL, COLISTIN, VANCOMYCIN,
+  # GLYCOPEPTIDE and TETRACYCLINE appear as a Class or a Subclass; MONOBACTAM,
+  # POLYMYXIN and OXACILLIN appear in neither and are therefore inert. An inert
+  # token can only fail to match, never manufacture a call, so the narrow
+  # tokens stand as written.
   aztreonam:                     [AZTREONAM, MONOBACTAM]
   chloramphenicol:               [CHLORAMPHENICOL, PHENICOL]
   colistin:                      [COLISTIN, POLYMYXIN]

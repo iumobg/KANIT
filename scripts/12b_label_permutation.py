@@ -60,7 +60,7 @@ def run(mm, cv_dir, out_dir, cfg, *, fold=None, chunk=None, threads=1):
         for c in todo:
             t0 = time.time()
             lp.run_chunk(refit, parts[c], seed=cfg["seed"], path=lp.chunk_file(out_dir, f.fold, c))
-            print(f"  ✓ fold {f.fold} chunk {c} ({len(parts[c])} permutations, "
+            print(f"  ok: fold {f.fold} chunk {c} ({len(parts[c])} permutations, "
                   f"{time.time() - t0:.0f} s)")
 
 
