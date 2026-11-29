@@ -10,8 +10,9 @@ record holds files, not folders.
 
 Nothing is computed. Types, NOT NULL, keys and allowed values are read from the
 database, descriptions from config/kb_dictionary.yaml, which must describe exactly
-the database's tables, columns and views; title, abstract, authors and keywords
-come from CITATION.cff. The licence and the DOI are those of the release record:
+the database's tables, columns and views; the authors and the keywords come from
+CITATION.cff, and the title and the abstract from the dataset it names among its
+references. The licence and the DOI are those of the release record:
 a build without them gives a package marked as a draft. The database must be the
 file the build checked (the checksum in kb_report.json). The same database gives
 the same package, byte for byte.
@@ -222,6 +223,24 @@ def datapackage(rel: dict, cite: dict, tables: list[dict], stats: dict) -> dict:
     return dp
 
 
+def dataset_citation(cite: dict) -> dict:
+    """The knowledge base's own title and abstract, from CITATION.cff.
+
+    CITATION.cff cites the workflow, and names the knowledge base the workflow builds among its
+    references (``type: data``, the value CFF has for a dataset). The title and the abstract of
+    that reference describe the deposit, so they are the ones the package carries; everything else
+    — the authors, the keywords, the repository — is shared and stays as the file gives it.
+    A file without such a reference is used as it is.
+    """
+    refs = [r for r in cite.get("references") or [] if r.get("type") in ("data", "dataset")]
+    if len(refs) > 1:
+        raise ValueError("CITATION.cff names more than one dataset among its references")
+    out = {k: v for k, v in cite.items() if k != "references"}
+    if refs:
+        out.update({k: v for k, v in refs[0].items() if k in ("title", "abstract")})
+    return out
+
+
 def citation(rel: dict, cite: dict) -> str:
     out = {"cff-version": "1.2.0",
            "message": "If you use this knowledge base, please cite it using these metadata.",
@@ -422,7 +441,7 @@ def package(db: Path, out_dir: Path, *, dictionary_file: Path = DICTIONARY_FILE,
     if build.get("sha256") != sha256_file(db):
         raise ValueError(f"{db} is not the file the build checked (kb_report.json)")
     dictionary = yaml.safe_load(dictionary_file.read_text(encoding="utf-8"))
-    cite = yaml.safe_load(citation_file.read_text(encoding="utf-8"))
+    cite = dataset_citation(yaml.safe_load(citation_file.read_text(encoding="utf-8")))
     tmp = out_dir.with_name(out_dir.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     try:

@@ -196,7 +196,6 @@ def test_a_release_package_carries_its_licence_and_doi(tmp_path):
     assert "Draft" not in text and "CC-BY-4.0" in text and "https://doi.org/10.5281/zenodo.1" in text
 
 
-
 def test_the_package_credits_the_ontology_it_reproduces(tmp_path):
     _, r = _packaged(tmp_path, license="CC-BY-4.0", doi="10.5281/zenodo.1")
     text = (Path(r["directory"]) / "README.md").read_text()
@@ -204,6 +203,45 @@ def test_the_package_credits_the_ontology_it_reproduces(tmp_path):
     assert "Antibiotic Resistance Ontology (ARO) terms of CARD 4.0.1" in text
     assert "https://creativecommons.org/licenses/by/4.0/" in text and "Alcock BP" in text
     assert "BV-BRC" in text and "AMRFinderPlus" in text
+
+
+def test_the_dataset_reference_gives_the_title_and_the_abstract(tmp_path):
+    cite = {"title": "the workflow", "abstract": "what the workflow does", "version": "9",
+            "keywords": ["k"], "authors": [{"family-names": "Who"}],
+            "references": [{"type": "data", "title": "the knowledge base",
+                            "abstract": "what the knowledge base holds",
+                            "authors": [{"family-names": "Who"}]}]}
+    out = m.dataset_citation(cite)
+    assert out["title"] == "the knowledge base" and out["abstract"] == "what the knowledge base holds"
+    assert out["keywords"] == ["k"] and out["authors"] == cite["authors"] and out["version"] == "9"
+    assert "references" not in out
+    bare = {"title": "only this", "authors": []}
+    assert m.dataset_citation(bare) == bare
+    cite["references"].append(dict(cite["references"][0]))
+    with pytest.raises(ValueError, match="more than one dataset"):
+        m.dataset_citation(cite)
+
+
+def test_the_citation_describes_the_knowledge_base_not_the_workflow(tmp_path):
+    db = _kb(tmp_path / "kanit.sqlite")
+    cff = tmp_path / "CITATION.cff"
+    cff.write_text(yaml.safe_dump(
+        {"cff-version": "1.2.0", "type": "software", "title": "the workflow",
+         "abstract": "what the workflow does", "license": "MIT",
+         "authors": [{"family-names": "Who", "given-names": "Someone"}],
+         "repository-code": "https://example.org/repo",
+         "references": [{"type": "data", "title": "the knowledge base",
+                         "abstract": "what the knowledge base holds",
+                         "authors": [{"family-names": "Who", "given-names": "Someone"}]}]}))
+    r = m.package(db, tmp_path / "package", citation_file=cff)
+    out = Path(r["directory"])
+    got = yaml.safe_load((out / "CITATION.cff").read_text())
+    assert got["type"] == "dataset" and got["title"] == "the knowledge base"
+    assert got["abstract"] == "what the knowledge base holds"
+    assert got["repository-code"] == "https://example.org/repo"
+    assert "references" not in got and "license" not in got
+    assert (out / "README.md").read_text().startswith("# the knowledge base\n")
+
 
 def test_the_same_database_gives_the_same_package(tmp_path):
     _, a = _packaged(tmp_path, "a")
