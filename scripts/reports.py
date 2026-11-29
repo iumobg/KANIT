@@ -1797,7 +1797,8 @@ def _review_numbers(db: Path, put) -> None:
                 continue
             w = (nr + ns)[both]
             pat = pd.read_sql_query(
-                "SELECT p.pattern_id, p.carriers, g.layers_passed FROM pattern p "
+                "SELECT p.pattern_id, p.carriers, g.layers_passed, g.card_state, c.gain_rank "
+                "FROM pattern p "
                 "JOIN grade g USING (model_id, pattern_id) JOIN candidate c USING (model_id, pattern_id) "
                 "WHERE p.model_id = ? AND g.primary_mode = 1 AND c.route = 'model' "
                 "AND p.carriers IS NOT NULL", con, params=(mid,))
@@ -1807,9 +1808,15 @@ def _review_numbers(db: Path, put) -> None:
                              for b in pat["carriers"]], dtype=np.float64)
             pr = (bits[:, res] @ onehot[res])[:, both] / nr[both]
             ps = (bits[:, ~res] @ onehot[~res])[:, both] / ns[both]
+            layers = pat["layers_passed"].fillna("")
             lin_rows.append(pd.DataFrame({
                 "within": ((pr - ps) * w).sum(1) / w.sum(),
-                "pyseer": pat["layers_passed"].str.contains("pyseer", na=False).to_numpy()}))
+                "pyseer": layers.str.contains("pyseer").to_numpy(),
+                # how many lineages carry the pattern at all: a lineage marker carries few
+                "n_lineages": (bits @ onehot > 0).sum(1),
+                "prevalence": layers.str.contains("prevalence").to_numpy(),
+                "no_hit": (pat["card_state"] == "no_card_hit").to_numpy(),
+                "top_gain": pat["gain_rank"].notna().to_numpy()}))
         if lin_rows:
             lw = pd.concat(lin_rows, ignore_index=True)
             for tag, sel, what in (("passing", lw["pyseer"], "that pass the mixed-model layer"),
@@ -1820,6 +1827,17 @@ def _review_numbers(db: Path, put) -> None:
                         float(part["within"].abs().median()), "pattern", "carriers",
                         f"Median prevalence difference of the candidates {what}, recomputed within "
                         "lineages and weighted by lineage size", digits=2)
+            # the apparent association of the top-gain patterns the mixed-model layer removes:
+            # are they lineage markers, as that reading would require?
+            spread = lw[lw["top_gain"] & lw["no_hit"] & ~lw["pyseer"] & lw["prevalence"]]
+            if len(spread):
+                put("all.top_gain_no_hit_pyseer_fail_prevalence_pass_n_one_lineage",
+                    int((spread["n_lineages"] <= 1).sum()), "pattern", "carriers",
+                    "Of the top-gain patterns without a CARD hit that pass differential "
+                    "prevalence and fail the mixed-model layer, those carried by one lineage only")
+                put("all.top_gain_no_hit_pyseer_fail_prevalence_pass_median_lineages",
+                    float(spread["n_lineages"].median()), "pattern", "carriers",
+                    "Median number of lineages carrying one of those patterns")
         # the grade distribution over the whole candidate set, not only the top-gain subset
         for g, cnt in con.execute(
                 "SELECT g.grade, count(*) FROM grade g JOIN candidate c USING (model_id, pattern_id) "
