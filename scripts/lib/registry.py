@@ -48,7 +48,7 @@ def _antibiotics_doc():
 
 def load_amrfinder_keywords():
     """Return {antibiotic: set(UPPER keyword)} — the AMRFinderPlus Class/Subclass
-    tokens that map to each antibiotic for M13 concordance (registry-driven so
+    tokens that map to each antibiotic for the concordance with phenotypes (registry-driven so
     adding an antibiotic needs no code change; audit Issue 9). {} if the section
     is absent (caller falls back to its built-in defaults)."""
     raw = _antibiotics_doc().get("amrfinder_keywords", {}) or {}

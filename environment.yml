@@ -11,7 +11,7 @@
 # - graph-tool is pinned on its own: PopPUNK's clustering changed when graph-tool went
 #   from 2.98 to 3.0 with PopPUNK unchanged, and the lineages define the CV groups.
 # - BLAST+ comes with RGI (which pins 2.16.0); amr-tools pins the same version.
-# - scikit-learn is pinned because the fold split depends on it (K4).
+# - scikit-learn is pinned because the fold split depends on it.
 # ============================================================================
 name: amr-prediction
 channels:

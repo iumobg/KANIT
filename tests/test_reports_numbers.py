@@ -410,7 +410,7 @@ class HypothesisTables(FakeTables):
 
 
 def test_the_hypotheses_are_keyed_by_what_they_measure():
-    """The code's H3 and H7 are the article's H4 and H3: no key carries the number.
+    """A text may number the tests differently: no key carries the number.
     A verdict is 1 or 0; a statistic the test could not compute has no key."""
     n = _numbers(HypothesisTables({"status": "no model flagged: the primary analysis",
                                    "excluded_models": []}))

@@ -8,7 +8,7 @@ At the end of every entry it draws the QC figure of every step whose tables exis
 report (data, cross-validation, label permutation, evidence layers, grades, the best
 candidates, apart from them the patterns nominated by association,
 the comparison with genotype-based tools and the model's figures), and
-rewrites tez_sayilari.csv: every number the thesis and the article quote, with the
+rewrites tez_sayilari.csv: every number quoted from this run, with the
 table and column it comes from. A figure whose table is missing is skipped and named
 in reports_summary.json (completeness.py reports the missing table).
 
@@ -272,7 +272,7 @@ def model_report(t: Tables, org: str, ab: str, figs: list[tuple[str, Path]], out
 
 
 # ---- numbers ---------------------------------------------------------------------------
-# Every aggregate the evidence sections of the grading article assert. They were written as
+# Every aggregate the texts on the evidence grades assert. They were written as
 # literals because no key produced them; a number a reader cannot regenerate is not a result.
 # `ev` is one row per candidate pattern of every model: the grade tables joined to the
 # candidate tables, plus the model id, its organism and its drug class.
@@ -436,8 +436,8 @@ def _evidence_numbers(ev: pd.DataFrame, put) -> None:
 
 
 # hypotheses.json -> keys. A key names what its test measures, not the
-# test's number: the code's H3 and H7 are the article's H4 and H3, so a number in the
-# key would be right for one text and wrong for the other.
+# test's number: a text may number the tests differently, so a number in the key
+# could be wrong for it.
 # (summary, field, key, table, column, description)
 HYPOTHESIS_KEYS = [
     ("H1", "n_models", "stable.n_models", "h1_models", "model_id", "H1: models tested"),
@@ -736,7 +736,7 @@ _PATTERN = ["model_id", "pattern_id"]
 KB_AMR_NAMES = """
 SELECT name FROM aro
  UNION SELECT element_symbol FROM external_call WHERE type = 'AMR'"""
-# A best hit whose product names one of these is on a mobile genetic element (M1, SM10).
+# A best hit whose product names one of these is on a mobile genetic element.
 MOBILE_PRODUCT = re.compile(
     r"transposase|integrase|recombinase|resolvase|insertion (?:sequence|element)|\bIS\d+|"
     r"\bTn\d+|conjugal transfer|conjugative transfer|relaxase|mobili[sz]ation protein|integron",
@@ -847,7 +847,7 @@ def _kb_context_numbers(graded: pd.DataFrame, ctx: pd.DataFrame, put) -> None:
 
 def _kb_context_grade_numbers(graded: pd.DataFrame, ctx: pd.DataFrame, index: set[str],
                               put) -> None:
-    """M1 (added 16.11.2026, exploratory): the nt context of the candidates without a CARD
+    """Exploratory: the nt context of the candidates without a CARD
     hit, by grade. Does the grade order them as an independent annotation would? Per pattern,
     the best hit of its longest searched member, as in _kb_context_numbers."""
     src = "unitig_context"
@@ -882,7 +882,7 @@ def _kb_context_grade_numbers(graded: pd.DataFrame, ctx: pd.DataFrame, index: se
                 f"Share (0-1) of those patterns {desc}")
 
 
-# The three case studies of the knowledge base paper, chosen by a rule written before their
+# The three case studies of the knowledge base, chosen by a rule written before their
 # results were read. Case 1: a confirmed pattern of a model that AMRFinderPlus assesses.
 # Case 2 and case 3: a strong_novel pattern towards R, then towards S, whose longest searched
 # member has a hit in nt. Each case comes from an organism the earlier cases did not take. The
@@ -1977,7 +1977,7 @@ def numbers(t: Tables, organisms: list[str]) -> pd.DataFrame:
             digits = 6 if description.startswith("Share (0-1)") else 4
         if value is None or (isinstance(value, float) and pd.isna(value)):
             return
-        # exact keeps a float before rounding: an article that rounds the value again (to
+        # exact keeps a float before rounding: a text that rounds the value again (to
         # three decimals, say) would otherwise round twice, and 0.08949 stored as 0.0895
         # would read 0.090
         exact = repr(float(getattr(value, "raw", value))) if isinstance(value, float) else ""
@@ -2002,7 +2002,7 @@ def numbers(t: Tables, organisms: list[str]) -> pd.DataFrame:
                 "Pairs excluded because the minority class is below the threshold")
             put("panel.n_excluded_other_reason", int((~short).sum()), "panel_decisions", "reason",
                 "Pairs excluded for any other reason, e.g. a label naming no single drug")
-        # The unitig/k-mer article weighs a relative frequency floor against min_support. A
+        # The unitig/k-mer comparison weighs a relative frequency floor against min_support. A
         # floor of q is stricter exactly where q * n_eligible > min_support, so the number of
         # pairs it would bind is what that argument turns on.
         inc_n = pd.to_numeric(

@@ -191,9 +191,8 @@ classes:
 aliases:
   amoxicillin_clavulanic_acid: ["amoxicillin/clavulanic acid", "amoxicillin-clavulanic acid", "amoxicillin_clavulanat"]
   # Canonical is the underscore form (slash-safe for file paths), same as the
-  # other combo drugs. It was previously inverted (slash canonical) — the M9 slash
-  # sweep missed it — which broke A. baumannii's paths (ampicillin/sulbactam is a
-  # key sulbactam-based therapy there, minority 405).
+  # other combo drugs; ampicillin/sulbactam is a key sulbactam-based therapy for
+  # A. baumannii.
   ampicillin_sulbactam: ["ampicillin/sulbactam", "ampicillin-sulbactam", "amipicillin_sulbactam"]
   cefotaxime_clavulanic_acid: ["cefotaxime/clavulanic acid"]
   cephalexin: ["cefalexin"]
@@ -305,7 +304,7 @@ amrfinder_keywords:
   imipenem:                      [IMIPENEM, CARBAPENEM]
   ciprofloxacin:                 [CIPROFLOXACIN, FLUOROQUINOLONE, QUINOLONE]
   # No AMINOGLYCOSIDE class token on the individual aminoglycosides. Measured on
-  # the 1865 E. faecium genomes of the M13 run: with it, AMRFinderPlus called
+  # the 1865 E. faecium genomes of this study: with it, AMRFinderPlus called
   # gentamicin resistant in 99.7% of genomes against a 30.2% phenotype rate,
   # because the class token fires on every aminoglycoside determinant including
   # streptomycin-only ones -- a constant predictor, balanced accuracy 0.500.
@@ -357,7 +356,7 @@ amrfinder_keywords:
 
 # ============================================================================
 # DOMINANT RESISTANCE MECHANISM per class — acquired gene vs target-gene SNP.
-# The thesis "acquired vs target-SNP" showcase axis; consumed by
+# The "acquired vs target-SNP" axis; consumed by
 # lib.registry (class mechanism index). For classes
 # not yet in the KB the value is the literature-dominant style (provisional —
 # refine when that class is actually modelled).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Binary concordance / clinical-error metrics for external validation (M13).
+"""Binary concordance / clinical-error metrics for external validation.
 
 Pure, dependency-light functions (scipy only for p-values, with a stdlib
 fallback) used by ``lib.external`` to compare, on the same set of

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The three M3-0 measurements (scripts/m3_0a, m3_0b): the k-mer encoding and the
-k-mer width of a model. They decide the design of the unitig/k-mer article — whether a
+k-mer width of a model. They decide the design of the unitig/k-mer comparison — whether a
 unitig's k-mers carry its presence vector, and how wide the k-mer arm is — so the
 arithmetic needs a fixture with a hand-computed answer."""
 import importlib.util

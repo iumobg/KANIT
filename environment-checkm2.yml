@@ -15,8 +15,8 @@
 # old rationale; it says the opposite of the truth.
 #
 # ── VERSIONS ARE PINNED ON PURPOSE (publication reproducibility) ────────────
-# Exact versions verified running in the container that produced the published
-# M15 QC (captured 2026-07-15 via `conda list -p /opt/amr-checkm2-env`). CheckM2
+# Exact versions verified running in the container that produced the
+# QC of this study (captured 2026-07-15 via `conda list -p /opt/amr-checkm2-env`). CheckM2
 # decides which genomes enter the study at all (completeness/contamination →
 # 02d → 03u drops the outliers), so its version and its DIAMOND DB are part of
 # the dataset definition, not incidental tooling.

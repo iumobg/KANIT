@@ -4,7 +4,7 @@ All notable changes to KANIT are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] — unreleased
+## [1.0.0] — 2026-12-03
 
 First release.
 
@@ -24,7 +24,7 @@ First release.
   allele-aware and a homolog-only mode, with the reason of every non-concordant hit.
 - The evidence grades (`confirmed`, `strong_novel`, `candidate`, `weak`, `none`) and the
   direction of every candidate.
-- Comparison with AMRFinderPlus, ResFinder and RGI; the NCBI context of the candidates;
+- Comparison with AMRFinderPlus and ResFinder; the NCBI context of the candidates;
   external validation on CABBAGE isolates; the comparison of unitig and k-mer features under
   a common feature budget.
 - The knowledge base (SQLite), its release package (Frictionless Data Package, data

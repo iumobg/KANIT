@@ -714,7 +714,7 @@ tables:
   thesis_numbers:
     location: reports_dir
     file: tez_sayilari.csv
-    description: "Every number the thesis and the article quote, with the table and column it comes from."
+    description: "Every number quoted from this run, with the table and column it comes from."
     primary_key: [key]
     fields:
       - {name: key, type: string, required: true, description: "Name of the number (scope.quantity[.variant])"}

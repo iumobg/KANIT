@@ -258,7 +258,7 @@ def do_post(organism, config, thr):
 
 def main():
     config = load_config()
-    ap = argparse.ArgumentParser(description="Genome assembly QC — CheckM2 + QUAST (M15).")
+    ap = argparse.ArgumentParser(description="Genome assembly QC — CheckM2 + QUAST.")
     ap.add_argument("--mode", choices=["prep", "post"], required=True)
     ap.add_argument("--organism", default=config.get("project", {}).get("organism", "ecoli"))
     # Thresholds: completeness >=95-99%, contamination <=5% (strict

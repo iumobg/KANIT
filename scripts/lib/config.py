@@ -146,7 +146,7 @@ def resolve_path(key: str, organism: str | None = None, antibiotic: str | None =
     are filled in.
 
     The lookup also falls back to a legacy ``paths:`` block. That block no longer
-    exists in the shipped config.yaml (removed in the M3 review) — the fallback is
+    exists in the shipped config.yaml — the fallback is
     kept only so an older, hand-edited config (e.g. on the HPC) still resolves
     rather than dying. Do not add new keys there.
 
