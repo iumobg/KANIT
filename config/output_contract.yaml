@@ -574,7 +574,7 @@ tables:
   external_comparison:
     location: external_dir
     file: comparison.csv
-    description: "Agreement of AMRFinderPlus, ResFinder, RGI and the model with the phenotypes."
+    description: "Agreement of AMRFinderPlus, ResFinder and the model with the phenotypes."
     primary_key: [model_id, tool]
     min_rows: 1
     fields:

@@ -354,7 +354,7 @@ tables:
       subclass: "AMRFinderPlus subclass"
   external_comparison:
     group: Comparison with genotype-based prediction
-    description: "Agreement of AMRFinderPlus, ResFinder, RGI and the model with the phenotypes of each model's genomes."
+    description: "Agreement of AMRFinderPlus, ResFinder and the model with the phenotypes of each model's genomes."
     columns:
       model_id: "Model"
       tool: "Predictor: amrfinderplus, resfinder, or model (the model's out-of-fold predictions)"
