@@ -20,6 +20,8 @@ authors:
 repository-code: "https://github.com/iumobg/KANIT"
 license: MIT
 version: "1.0.0"
+doi: 10.5281/zenodo.24785432
+date-released: "2026-12-03"
 keywords:
   - antimicrobial resistance
   - machine learning
@@ -46,6 +48,8 @@ references:
       - family-names: "Demirbaş"
         given-names: "Eren"
         email: "eren0demirbas@gmail.com"
+    doi: 10.5281/zenodo.24785502
+    version: "1.0.0"
     notes: >-
       The knowledge base this workflow builds, deposited as a record of its own under the
       Creative Commons Attribution 4.0 International licence. kb_package.py takes the title and
