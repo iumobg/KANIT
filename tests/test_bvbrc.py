@@ -38,7 +38,7 @@ def test_normalize_aliases_and_typos():
     assert n(None) is None
 
 
-# ---- phenotype rules (§2.2) -----------------------------------------------------------
+# ---- phenotype rules ------------------------------------------------------------------
 LAB = "Laboratory Method"
 
 
