@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """BV-BRC snapshot (lib.bvbrc, 00a_download_bvbrc.py): name normalisation, the
-phenotype rules of protocol §2.2 and the snapshot against a stand-in API."""
+phenotype rules and the snapshot against a stand-in API."""
 import importlib.util
 import json
 import re

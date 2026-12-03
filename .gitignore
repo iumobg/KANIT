@@ -10,7 +10,6 @@ generate_workspace_tree.py
 
 # Private archive of superseded working documents
 archive/
-.claude/            # local session state and its worktrees, never part of the project
 technical_review_report.md
 AUDIT_ISSUES.md
 AMR_Project_Analysis.md
