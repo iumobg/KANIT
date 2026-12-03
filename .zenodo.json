@@ -23,7 +23,17 @@
   ],
   "creators": [
     {
-      "name": "Demirbaş, Eren"
+      "name": "Demirbaş, Eren",
+      "affiliation": "Istanbul University",
+      "orcid": "0000-0003-1559-8116"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Şanlı, Kemal",
+      "type": "Supervisor",
+      "affiliation": "Istanbul University",
+      "orcid": "0000-0001-7617-6537"
     }
   ],
   "notes": "Tool and database versions of the analysis are recorded in each run manifest and in the knowledge base."
